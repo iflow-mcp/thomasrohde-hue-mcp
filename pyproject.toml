@@ -1,5 +1,5 @@
 [project]
-name = "hue-mcp"
+name = "iflow-mcp_thomasrohde_hue-mcp"
 version = "0.3.0"
 description = "Model Context Protocol server for Philips Hue smart lighting control"
 readme = "README.md"
@@ -26,6 +26,9 @@ dependencies = [
     "phue>=1.1",
 ]
 
+
+[project.scripts]
+hue-mcp = "hue_server"
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3.0",

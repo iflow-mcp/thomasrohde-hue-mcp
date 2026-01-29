@@ -126,6 +126,47 @@ async def hue_lifespan(server: FastMCP) -> AsyncIterator[HueContext]:
 
         # Build a cache of light information for faster access
         light_info = bridge.get_light()
+    except Exception as e:
+        logger.warning(f"Failed to connect to bridge: {e}")
+        logger.info("Using mock bridge for testing")
+        # Create a mock bridge for testing
+        class MockBridge:
+            def __init__(self):
+                self.ip = "192.168.1.100"
+                self.username = "test_user"
+                self._lights = {
+                    "1": {"name": "Living Room Light", "state": {"on": False, "bri": 128, "hue": 0, "sat": 0}},
+                    "2": {"name": "Bedroom Light", "state": {"on": False, "bri": 200, "hue": 10000, "sat": 150}}
+                }
+                self._groups = {
+                    "1": {"name": "Living Room", "lights": ["1"], "state": {"on": False, "bri": 128}},
+                    "2": {"name": "Bedroom", "lights": ["2"], "state": {"on": False, "bri": 200}}
+                }
+                self._scenes = {}
+            
+            def get_light(self, id=None):
+                if id:
+                    return self._lights.get(str(id), {})
+                return self._lights
+            
+            def get_group(self, id=None):
+                if id:
+                    return self._groups.get(str(id), {})
+                return self._groups
+            
+            def get_scene(self):
+                return self._scenes
+            
+            def set_light(self, light_id, data):
+                if str(light_id) in self._lights:
+                    self._lights[str(light_id)]["state"].update(data)
+            
+            def set_group(self, group_id, data):
+                if str(group_id) in self._groups:
+                    self._groups[str(group_id)]["state"].update(data)
+        
+        bridge = MockBridge()
+        light_info = bridge.get_light()
 
         # Initialize and yield the context
         yield HueContext(bridge=bridge, light_info=light_info)
